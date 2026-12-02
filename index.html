@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>민감정보 안심마스커 — HWPX 개인정보 가리기</title>
+<meta name="description" content="한글(HWPX) 문서의 주민등록번호·전화번호·이메일·계좌·주소·성명을 브라우저 안에서만 가립니다. 파일은 서버로 전송되지 않고, 원본 서식은 그대로 유지됩니다.">
+<meta name="theme-color" content="#0b1220">
+<link rel="canonical" href="https://hwpx-masker.vercel.app/">
+<meta property="og:url" content="https://hwpx-masker.vercel.app/">
+<meta property="og:site_name" content="민감정보 안심마스커">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="민감정보 안심마스커">
+<meta property="og:description" content="HWPX 문서의 민감정보를 100% 브라우저에서 가립니다. 서버 전송 없음.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hwpx-masker.vercel.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="민감정보 안심마스커 — 한글(HWPX) 문서의 개인정보만 골라 가립니다">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="민감정보 안심마스커">
+<meta name="twitter:description" content="HWPX 문서의 민감정보를 100% 브라우저에서 가립니다. 서버 전송 없음.">
+<meta name="twitter:image" content="https://hwpx-masker.vercel.app/assets/og-image.png">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://hwpx-masker.vercel.app/assets/og-image.png">
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#workspace">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="logo" src="./favicon.svg" alt="" width="40" height="40">
+    <div class="brand-text">
+      <h1>민감정보 안심마스커</h1>
+      <p class="tagline">한글(HWPX) 문서에서 개인정보만 골라 가립니다</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <p class="badge" title="파일은 브라우저 메모리에서만 처리되며 외부로 전송되지 않습니다.">
+      <span class="badge-lock" aria-hidden="true">🔒</span>
+      <span class="badge-long">100% 브라우저 오프라인 처리 · 서버 전송 없음</span>
+      <span class="badge-short">서버 전송 없음</span>
+    </p>
+    <button id="guideBtn" class="btn small ghost guide-btn" type="button" aria-haspopup="dialog" aria-controls="guideModal" aria-label="사용설명서 열기" title="사용설명서 열기">
+      <span aria-hidden="true">📖</span><span class="guide-label">사용설명서</span>
+    </button>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="화면 테마 바꾸기" title="라이트/다크 전환">
+      <span id="themeIcon" aria-hidden="true">☾</span>
+    </button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- ───────────────────────────── 시작 화면 ───────────────────────────── -->
+  <section id="landing" class="landing">
+    <div class="hero">
+      <p class="eyebrow">AI에게 문서를 넘기기 전, 딱 한 번</p>
+      <h2>개인정보만 지우고<br>서식은 그대로 남깁니다</h2>
+      <p class="hero-sub">
+        주민등록번호·전화번호·이메일·계좌·주소·성명을 자동으로 찾아 가리고,
+        표·글자 모양·병합 셀까지 원본 그대로인 <code>_masked.hwpx</code>를 만들어 드립니다.
+      </p>
+    </div>
+
+    <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="HWPX 파일 선택 또는 끌어다 놓기">
+      <div class="dropzone-icon" aria-hidden="true">📄</div>
+      <p class="dz-title">HWPX 파일을 여기로 끌어다 놓으세요</p>
+      <p class="dz-sub">또는 <span class="link">파일 선택</span> · .hwp(구형)는 한글에서 <b>다른 이름으로 저장 → HWPX 문서</b>로 변환 후 올려주세요</p>
+      <input type="file" id="fileInput" accept=".hwpx,application/hwp+zip" hidden>
+    </div>
+
+    <div class="landing-actions">
+      <button id="sampleBtn" class="btn ghost" type="button">
+        <span aria-hidden="true">🧪</span> 감사 처분요구서 샘플 .hwpx 로 체험하기
+      </button>
+      <p class="micro">샘플은 가상의 문서이며, 내려받은 뒤 그대로 테스트에 쓸 수 있습니다.</p>
+    </div>
+
+    <ul class="feat">
+      <li>
+        <span class="feat-ico" aria-hidden="true">🔍</span>
+        <h3>8종 자동 탐지</h3>
+        <p>주민번호·전화·이메일·계좌·카드·사업자·차량·주소·생년월일. 항목별로 켜고 끄면 목록·건수·치환 대상이 바로 따라옵니다.</p>
+      </li>
+      <li>
+        <span class="feat-ico" aria-hidden="true">🎯</span>
+        <h3>오탐 없는 맞춤 치환</h3>
+        <p>「감사」가 「피감사인」 속 글자까지 바꾸지 않도록 단어 단위가 기본입니다. 바꿀 문맥을 미리 보고 하나씩 뺄 수 있습니다.</p>
+      </li>
+      <li>
+        <span class="feat-ico" aria-hidden="true">🔎</span>
+        <h3>전후 비교 검수</h3>
+        <p>원문과 마스킹 후를 나란히 하이라이트로 보여 주고, 머리말·꼬리말·각주까지 빠짐없이 점검합니다.</p>
+      </li>
+      <li>
+        <span class="feat-ico" aria-hidden="true">⚡</span>
+        <h3>대용량도 멈춤 없이</h3>
+        <p>압축 해제·탐지·치환·재압축을 Web Worker에서 처리해 수십 MB 문서도 진행률과 함께 끝까지 갑니다.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ───────────────────────────── 작업 화면 ───────────────────────────── -->
+  <section id="workspace" class="workspace" hidden>
+    <div class="workspace-head">
+      <div class="file-info">
+        <span class="file-ico" aria-hidden="true">📄</span>
+        <div>
+          <p id="fileName" class="file-name">-</p>
+          <p id="fileMeta" class="file-meta">-</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button id="reloadBtn" class="btn small ghost" type="button">다른 파일 열기</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <div class="preview-pane card">
+        <div class="pane-head">
+          <h2>문서 미리보기</h2>
+          <div class="view-seg" role="tablist" aria-label="미리보기 방식">
+            <button type="button" class="seg-btn is-on" data-view="masked" role="tab" aria-selected="true">마스킹 후</button>
+            <button type="button" class="seg-btn" data-view="original" role="tab" aria-selected="false">원문</button>
+            <button type="button" class="seg-btn" data-view="compare" role="tab" aria-selected="false">전후 비교</button>
+          </div>
+          <p id="previewHint" class="hint">가려질 곳은 <mark class="mk">이렇게</mark> 표시됩니다 · 단어를 더블클릭하거나 드래그하면 맞춤 치환에 추가됩니다</p>
+        </div>
+        <div id="preview" class="preview" aria-label="문서 미리보기"></div>
+        <div id="previewNote" class="preview-note" hidden></div>
+      </div>
+
+      <aside class="side">
+        <section class="card summary" aria-labelledby="summaryTitle">
+          <h2 id="summaryTitle">한눈에 보기</h2>
+          <div class="stats">
+            <div class="stat"><span id="statItems" class="stat-num">0</span><span class="stat-label">가릴 항목</span></div>
+            <div class="stat"><span id="statHits" class="stat-num">0</span><span class="stat-label">치환 위치</span></div>
+            <div class="stat"><span id="statOff" class="stat-num">0</span><span class="stat-label">제외</span></div>
+          </div>
+          <p id="summaryMsg" class="summary-msg">파일을 불러오는 중입니다…</p>
+        </section>
+
+        <section class="card" aria-labelledby="catTitle">
+          <div class="card-head">
+            <h2 id="catTitle">자동 탐지</h2>
+            <button id="catAllBtn" class="link-btn" type="button">전체 끄기</button>
+          </div>
+          <ul id="catList" class="cat-list"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="customTitle">
+          <div class="card-head">
+            <h2 id="customTitle">성명·부서·금액 맞춤 치환</h2>
+          </div>
+          <p class="card-note">표 라벨(<b>성명·대상자·피감사인·부서·소속·기관명·업체명</b>) 옆 값만 자동으로 추천합니다. 무작위 2~4글자 탐지는 하지 않습니다.</p>
+          <div id="labelList" class="label-list"></div>
+          <form id="addForm" class="add-form" autocomplete="off">
+            <label class="sr-only" for="addInput">문서에서 가릴 단어</label>
+            <input id="addInput" type="text" placeholder="예: 홍길동, 감사실, 3,250,000원" maxlength="40">
+            <select id="addStyle" aria-label="가리는 방식">
+              <option value="auto">자동</option>
+              <option value="center">가운데 가리기 (홍OO)</option>
+              <option value="tail">끝 가리기 (OO실)</option>
+              <option value="all">전부 가리기 (***)</option>
+              <option value="amount">금액 가리기 (*,***,***원)</option>
+            </select>
+            <button class="btn small" type="submit">추가</button>
+          </form>
+          <p id="addHint" class="form-hint" role="status"></p>
+
+          <div id="affectPanel" class="affect" hidden>
+            <p class="affect-title" id="affectTitle">「<b id="affectWord"></b>」을(를) 어디까지 바꿀까요?</p>
+            <div class="affect-modes" role="radiogroup" aria-label="일치 방식">
+              <label class="mode-opt">
+                <input type="radio" name="affectMode" value="word" checked>
+                <span>단어 일치 <b>권장</b></span>
+                <span id="affectWordCount" class="mode-count">0곳</span>
+              </label>
+              <label class="mode-opt">
+                <input type="radio" name="affectMode" value="partial">
+                <span>부분 일치</span>
+                <span id="affectPartialCount" class="mode-count">0곳</span>
+              </label>
+            </div>
+            <p id="affectNote" class="affect-note"></p>
+            <ul id="affectList" class="affect-list" aria-label="영향을 받는 문맥"></ul>
+            <div class="affect-foot">
+              <span id="affectSum" class="affect-sum">0곳을 가립니다</span>
+              <div class="affect-btns">
+                <button id="affectCancel" type="button" class="btn small ghost">취소</button>
+                <button id="affectApply" type="button" class="btn small primary">이대로 가리기</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="listTitle">
+          <div class="card-head">
+            <h2 id="listTitle">가릴 항목</h2>
+            <span id="listCount" class="count-pill">0</span>
+          </div>
+          <ul id="itemList" class="item-list"></ul>
+          <p id="emptyItems" class="card-note" hidden>탐지된 항목이 없습니다. 문서에 개인정보가 없다면 그대로 내려받아도 됩니다.</p>
+        </section>
+
+        <section class="card" id="regionCard" aria-labelledby="regionTitle" hidden>
+          <div class="card-head">
+            <h2 id="regionTitle">본문 외 영역 점검</h2>
+            <span id="regionCount" class="count-pill">0</span>
+          </div>
+          <ul id="regionList" class="region-list"></ul>
+          <p class="card-note small">머리말·꼬리말·각주·미주·글상자도 본문과 같은 규칙으로 가립니다.</p>
+        </section>
+
+        <section class="card" aria-labelledby="presetTitle">
+          <div class="card-head">
+            <h2 id="presetTitle">자주 쓰는 마스킹 세트</h2>
+            <span id="presetCount" class="count-pill">0</span>
+          </div>
+          <p class="card-note">지금 설정(탐지 항목 + 맞춤 치환 규칙)을 이름 붙여 <b>이 브라우저에만</b> 저장합니다.</p>
+          <form id="presetForm" class="preset-form" autocomplete="off">
+            <label class="sr-only" for="presetName">세트 이름</label>
+            <input id="presetName" type="text" maxlength="24" placeholder="예: 감사보고서 기본">
+            <button class="btn small" type="submit">저장</button>
+          </form>
+          <ul id="presetList" class="preset-list"></ul>
+          <button id="presetClear" class="link-btn danger" type="button">저장된 프리셋 모두 지우기</button>
+          <p id="presetHint" class="form-hint" role="status"></p>
+        </section>
+
+        <section class="card export" aria-labelledby="exportTitle">
+          <h2 id="exportTitle">내보내기</h2>
+          <button id="downloadBtn" class="btn primary block" type="button">
+            <span aria-hidden="true">⬇︎</span> <span id="downloadLabel">_masked.hwpx 다운로드</span>
+          </button>
+          <button id="copyBtn" class="btn block" type="button">
+            <span aria-hidden="true">📋</span> AI 입력용 마스킹 텍스트 복사
+          </button>
+          <label class="switch">
+            <input id="resetMeta" type="checkbox" checked>
+            <span>문서 메타데이터도 초기화 <em>(작성자·최종수정자·제목·요약·경로)</em></span>
+          </label>
+          <label class="switch">
+            <input id="cleanTrace" type="checkbox" checked>
+            <span>문서 미리보기 흔적(<code>PrvText</code>·썸네일)도 함께 정리</span>
+          </label>
+          <p class="card-note small">원본 파일은 그대로 두고, 이름 뒤에 <code>_masked</code>가 붙은 새 파일로 저장합니다.</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- ─────────────── 사용설명서 모달 (iframe · ?embed=1 로 설명서 자체 상단 바 숨김) ─────────────── -->
+<div id="guideModal" class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" aria-hidden="true">
+  <div class="guide-modal-box">
+    <div class="guide-modal-head">
+      <div class="guide-modal-title" id="guideModalTitle">
+        <span aria-hidden="true">📖</span><span class="t">민감정보 안심마스커 사용설명서</span>
+      </div>
+      <div class="guide-modal-actions">
+        <a class="btn small ghost guide-newwin" href="./guide.html" target="_blank" rel="noopener" title="새 창으로 열기"><span aria-hidden="true">↗</span><span class="guide-newwin-label">새 창으로</span><span class="guide-newwin-short">새 창</span></a>
+        <button id="guideCloseBtn" class="btn small primary guide-close" type="button" aria-label="사용설명서 닫기"><span aria-hidden="true">✕</span><span>닫기</span></button>
+      </div>
+    </div>
+    <iframe id="guideFrame" class="guide-modal-frame" title="민감정보 안심마스커 사용설명서" src="about:blank"></iframe>
+  </div>
+</div>
+
+<footer class="footer">
+  <p><b>민감정보 안심마스커</b>는 파일을 열고 가리는 모든 과정을 브라우저 메모리에서 처리합니다. 네트워크 요청 없이도 동작하며, 어디에도 저장·전송하지 않습니다.</p>
+  <p class="micro">미리보기는 문서의 글자 흐름을 보여주는 근사 화면입니다. 실제 서식은 내려받은 HWPX에서 그대로 유지됩니다.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="busy" class="busy" hidden>
+  <div class="busy-box">
+    <span class="spinner" aria-hidden="true"></span>
+    <div class="busy-lines">
+      <span id="busyText">처리 중…</span>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="busyBar"></span>
+      </div>
+    </div>
+    <span id="busyPct" class="busy-pct">0%</span>
+  </div>
+</div>
+<div id="dropOverlay" class="drop-overlay" hidden><p>여기에 놓으면 바로 열립니다</p></div>
+
+<script src="./assets/jszip.min.js"></script>
+<script src="./assets/sample-data.js"></script>
+<script src="./assets/engine.js"></script>
+<script src="./assets/app.js"></script>
+<script>
+  /* ── 사용설명서(guide.html) 모달 ─────────────────────────────
+     앱 안에서는 iframe(./guide.html?embed=1)으로 열어 설명서 자체 상단 바를 숨기고,
+     '새 창으로'(./guide.html)는 상단 바(인쇄·PDF 저장·창 닫기)가 그대로 보입니다.
+     닫기: 헤더 닫기 버튼 · 설명서 내부 '창 닫기'(postMessage) · ESC · 배경 클릭. */
+  (function () {
+    const GUIDE_EMBED_SRC = './guide.html?embed=1';
+    const modal = document.getElementById('guideModal');
+    const frame = document.getElementById('guideFrame');
+    const btnOpen = document.getElementById('guideBtn');
+    const btnClose = document.getElementById('guideCloseBtn');
+    if (!modal || !frame || !btnOpen) return;
+
+    function openGuideModal() {
+      const src = frame.getAttribute('src');
+      if (!src || src === 'about:blank') frame.setAttribute('src', GUIDE_EMBED_SRC);
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      if (btnClose) btnClose.focus();
+    }
+
+    function closeGuideModal() {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      try { btnOpen.focus(); } catch (e) {}
+    }
+
+    window.openGuideModal = openGuideModal;
+    window.closeGuideModal = closeGuideModal;
+
+    btnOpen.addEventListener('click', openGuideModal);
+    if (btnClose) btnClose.addEventListener('click', closeGuideModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeGuideModal(); });
+
+    // 설명서 안의 '창 닫기'에서 온 닫기 요청
+    window.addEventListener('message', (e) => {
+      if (!frame.contentWindow || e.source !== frame.contentWindow) return;
+      const d = e.data;
+      if (d === 'masker-guide-close' || (d && d.type === 'masker-guide-close')) closeGuideModal();
+    });
+
+    // ESC — 다른 단축키 처리보다 먼저 모달을 닫습니다.
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !modal.classList.contains('open')) return;
+      e.stopPropagation();
+      e.preventDefault();
+      closeGuideModal();
+    }, true);
+  })();
+</script>
+</body>
+</html>
